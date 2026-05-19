@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>> git workshop</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+
+    <style>
+      /* =========================================
+         CSS CUSTOM PROPERTIES (Terminal Green + Augmented)
+         ========================================= */
+      :root {
+        --bg-primary: #0d1117;
+        --bg-secondary: #010409;
+        --bg-card: #161b22;
+        --text-primary: #c9d1d9;
+        --text-bright: #e6edf3;
+        --accent-green: #39d353;
+        --accent-blue: #58a6ff;
+        --accent-red: #f85149;
+        --accent-good: #3fb950;
+        --glow-green: rgba(57, 211, 83, 0.3);
+        --glow-blue: rgba(88, 166, 255, 0.15);
+
+        --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+
+        --title-size: clamp(2rem, 6vw, 5rem);
+        --h2-size: clamp(1.6rem, 4.5vw, 3.2rem);
+        --h3-size: clamp(1.2rem, 3vw, 2.2rem);
+        --body-size: clamp(0.95rem, 1.8vw, 1.4rem);
+        --small-size: clamp(0.8rem, 1.3vw, 1.1rem);
+        --code-size: clamp(0.8rem, 1.4vw, 1.15rem);
+
+        --slide-padding: clamp(1rem, 3vw, 3rem);
+        --content-gap: clamp(0.4rem, 1.5vw, 1.5rem);
+        --element-gap: clamp(0.25rem, 0.8vw, 0.75rem);
+
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        --duration-normal: 0.6s;
+      }
+
+      /* =========================================
+         RESET
+         ========================================= */
+      *, *::before, *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      /* =========================================
+         VIEWPORT FITTING: MANDATORY BASE STYLES
+         ========================================= */
+      html, body {
+        height: 100%;
+        overflow-x: hidden;
+      }
+      html {
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--font-mono);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+      }
+      .slide {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        scroll-snap-align: start;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .slide-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        max-height: 100%;
+        overflow: hidden;
+        padding: var(--slide-padding);
+        gap: var(--content-gap);
+      }
+      .card, .container, .content-box {
+        max-width: min(90vw, 1000px);
+        max-height: min(80vh, 700px);
+      }
+      .feature-list, .bullet-list {
+        gap: clamp(0.4rem, 1vh, 1rem);
+      }
+      .feature-list li, .bullet-list li {
+        font-size: var(--body-size);
+        line-height: 1.4;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+        gap: clamp(0.5rem, 1.5vw, 1rem);
+      }
+      img, .image-container {
+        max-width: 100%;
+        max-height: min(50vh, 400px);
+        object-fit: contain;
+      }
+
+      @media (max-height: 700px) {
+        :root {
+          --slide-padding: clamp(0.75rem, 2.5vw, 1.75rem);
+          --content-gap: clamp(0.3rem, 1.2vw, 0.8rem);
+          --title-size: clamp(1.5rem, 5vw, 3rem);
+          --h2-size: clamp(1.3rem, 3.5vw, 2.2rem);
+          --body-size: clamp(0.85rem, 1.5vw, 1.15rem);
+        }
+      }
+      @media (max-height: 600px) {
+        :root {
+          --slide-padding: clamp(0.5rem, 2vw, 1.25rem);
+          --content-gap: clamp(0.25rem, 0.8vw, 0.6rem);
+          --title-size: clamp(1.3rem, 4.5vw, 2.5rem);
+          --body-size: clamp(0.8rem, 1.3vw, 1rem);
+        }
+        .nav-dots, .keyboard-hint, .decorative {
+          display: none;
+        }
+      }
+      @media (max-height: 500px) {
+        :root {
+          --slide-padding: clamp(0.4rem, 1.5vw, 0.8rem);
+          --title-size: clamp(1.1rem, 4vw, 2rem);
+          --h2-size: clamp(1rem, 3vw, 1.6rem);
+          --body-size: clamp(0.75rem, 1.1vw, 0.9rem);
+        }
+      }
+      @media (max-width: 600px) {
+        :root {
+          --title-size: clamp(1.5rem, 8vw, 3rem);
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.2s !important;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      /* =========================================
+         GRID BACKGROUND TEXTURE
+         ========================================= */
+      .slide::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(57, 211, 83, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(57, 211, 83, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* Scan-line overlay */
+      .slide::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.08) 2px,
+          rgba(0, 0, 0, 0.08) 4px
+        );
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .slide > * {
+        position: relative;
+        z-index: 2;
+      }
+
+      /* =========================================
+         ANIMATIONS
+         ========================================= */
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity var(--duration-normal) var(--ease-out-expo),
+          transform var(--duration-normal) var(--ease-out-expo);
+      }
+      .slide.visible .reveal {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal:nth-child(1) { transition-delay: 0.1s; }
+      .reveal:nth-child(2) { transition-delay: 0.2s; }
+      .reveal:nth-child(3) { transition-delay: 0.3s; }
+      .reveal:nth-child(4) { transition-delay: 0.4s; }
+      .reveal:nth-child(5) { transition-delay: 0.5s; }
+      .reveal:nth-child(6) { transition-delay: 0.6s; }
+      .reveal:nth-child(7) { transition-delay: 0.7s; }
+      .reveal:nth-child(8) { transition-delay: 0.8s; }
+      .reveal:nth-child(9) { transition-delay: 0.9s; }
+      .reveal:nth-child(10) { transition-delay: 1.0s; }
+
+      /* Stagger for timeline items */
+      .stagger-reveal .timeline-item {
+        opacity: 0;
+        transform: translateX(-20px);
+        transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
+      }
+      .slide.visible .stagger-reveal .timeline-item:nth-child(1) { opacity: 1; transform: translateX(0); transition-delay: 0.15s; }
+      .slide.visible .stagger-reveal .timeline-item:nth-child(2) { opacity: 1; transform: translateX(0); transition-delay: 0.3s; }
+      .slide.visible .stagger-reveal .timeline-item:nth-child(3) { opacity: 1; transform: translateX(0); transition-delay: 0.45s; }
+      .slide.visible .stagger-reveal .timeline-item:nth-child(4) { opacity: 1; transform: translateX(0); transition-delay: 0.6s; }
+      .slide.visible .stagger-reveal .timeline-item:nth-child(5) { opacity: 1; transform: translateX(0); transition-delay: 0.75s; }
+      .slide.visible .stagger-reveal .timeline-item:nth-child(6) { opacity: 1; transform: translateX(0); transition-delay: 0.9s; }
+      .slide.visible .stagger-reveal .timeline-item:nth-child(7) { opacity: 1; transform: translateX(0); transition-delay: 1.05s; }
+      .slide.visible .stagger-reveal .timeline-item:nth-child(8) { opacity: 1; transform: translateX(0); transition-delay: 1.2s; }
+
+      /* Glow pulse for accents */
+      @keyframes glowPulse {
+        0%, 100% { box-shadow: 0 0 8px var(--glow-green); }
+        50% { box-shadow: 0 0 20px var(--glow-green), 0 0 40px rgba(57, 211, 83, 0.1); }
+      }
+
+      /* Blinking cursor */
+      @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
+      }
+      .cursor {
+        display: inline-block;
+        color: var(--accent-green);
+        animation: blink 1s step-end infinite;
+        font-weight: 400;
+      }
+
+      /* Typing effect for title */
+      @keyframes typeIn {
+        from { width: 0; }
+        to { width: 100%; }
+      }
+
+      /* Cycle animation for core loop */
+      @keyframes cycleGlow {
+        0%, 100% { border-color: var(--accent-green); box-shadow: 0 0 12px var(--glow-green); }
+        25% { border-color: var(--accent-blue); box-shadow: 0 0 12px var(--glow-blue); }
+        50% { border-color: var(--accent-green); box-shadow: 0 0 12px var(--glow-green); }
+        75% { border-color: var(--accent-blue); box-shadow: 0 0 12px var(--glow-blue); }
+      }
+
+      /* =========================================
+         PROGRESS BAR
+         ========================================= */
+      .progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+        z-index: 9999;
+        transition: width 0.3s ease;
+        box-shadow: 0 0 8px var(--glow-green);
+      }
+
+      /* =========================================
+         NAV DOTS
+         ========================================= */
+      .nav-dots {
+        position: fixed;
+        right: clamp(0.5rem, 1.5vw, 1.5rem);
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 9998;
+      }
+      .nav-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(201, 209, 217, 0.2);
+        border: 1px solid rgba(201, 209, 217, 0.3);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .nav-dot:hover {
+        background: rgba(57, 211, 83, 0.4);
+      }
+      .nav-dot.active {
+        background: var(--accent-green);
+        box-shadow: 0 0 8px var(--glow-green);
+        transform: scale(1.3);
+      }
+
+      /* =========================================
+         SLIDE NUMBER
+         ========================================= */
+      .slide-number {
+        position: absolute;
+        bottom: clamp(0.5rem, 2vw, 1.5rem);
+        right: clamp(0.75rem, 2vw, 2rem);
+        font-size: var(--small-size);
+        color: rgba(201, 209, 217, 0.3);
+        z-index: 5;
+      }
+
+      /* =========================================
+         COMMON ELEMENTS
+         ========================================= */
+      h2 {
+        font-size: var(--h2-size);
+        color: var(--accent-blue);
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      h3 {
+        font-size: var(--h3-size);
+        color: var(--accent-green);
+        font-weight: 600;
+        margin-bottom: var(--element-gap);
+      }
+
+      /* Code blocks */
+      .code-block {
+        background: var(--bg-secondary);
+        border: 1px solid rgba(57, 211, 83, 0.15);
+        border-radius: 6px;
+        padding: clamp(0.5rem, 1.5vw, 1rem);
+        font-size: var(--code-size);
+        line-height: 1.6;
+        overflow: hidden;
+        color: var(--text-primary);
+      }
+      .code-block .prompt {
+        color: var(--accent-green);
+        user-select: none;
+      }
+      .code-block .comment {
+        color: #6e7681;
+        font-style: italic;
+      }
+      .code-block .string { color: #a5d6ff; }
+      .code-block .tag { color: var(--accent-red); }
+      .code-block .attr { color: var(--accent-blue); }
+      .code-block .value { color: #a5d6ff; }
+
+      /* Cards */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid rgba(88, 166, 255, 0.15);
+        border-radius: 8px;
+        padding: clamp(0.75rem, 2vw, 1.5rem);
+        max-width: unset;
+        max-height: unset;
+      }
+      .card h3 {
+        margin-bottom: clamp(0.3rem, 0.8vw, 0.5rem);
+      }
+      .card ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.2rem, 0.5vw, 0.4rem);
+      }
+      .card li {
+        font-size: var(--h3-size);
+        line-height: 1.5;
+        color: var(--text-primary);
+      }
+      .card li::before {
+        content: '>';
+        color: var(--accent-green);
+        margin-right: 0.5em;
+        font-weight: 700;
+      }
+
+      /* Callout / highlight box */
+      .callout {
+        background: rgba(57, 211, 83, 0.08);
+        border-left: 3px solid var(--accent-green);
+        padding: clamp(0.4rem, 1vw, 0.75rem) clamp(0.5rem, 1.5vw, 1rem);
+        border-radius: 0 6px 6px 0;
+        font-size: var(--body-size);
+        color: var(--text-bright);
+        margin-top: var(--element-gap);
+      }
+      .callout.blue {
+        background: rgba(88, 166, 255, 0.08);
+        border-left-color: var(--accent-blue);
+      }
+      .callout.warn {
+        background: rgba(248, 81, 73, 0.08);
+        border-left-color: var(--accent-red);
+      }
+
+      /* Tip box */
+      .tip-box {
+        background: rgba(63, 185, 80, 0.08);
+        border: 1px solid rgba(63, 185, 80, 0.2);
+        border-radius: 6px;
+        padding: clamp(0.4rem, 1vw, 0.75rem) clamp(0.5rem, 1.5vw, 1rem);
+        font-size: var(--small-size);
+        color: var(--text-primary);
+      }
+
+      /* Bottom comment line */
+      .bottom-comment {
+        margin-top: auto;
+        padding-top: var(--element-gap);
+        font-size: var(--small-size);
+        color: #6e7681;
+        font-style: italic;
+      }
+
+      /* Two-column layout */
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(0.75rem, 2vw, 2rem);
+        flex: 1;
+        min-height: 0;
+        align-content: center;
+      }
+      @media (max-width: 700px) {
+        .two-col {
+          grid-template-columns: 1fr;
+          gap: clamp(0.5rem, 1.5vw, 1rem);
+        }
+      }
+
+      /* Red/green comparison cards */
+      .card.bad {
+        border-color: rgba(248, 81, 73, 0.4);
+        background: rgba(248, 81, 73, 0.05);
+      }
+      .card.bad h3 { color: var(--accent-red); }
+      .card.bad li::before { color: var(--accent-red); content: 'x'; }
+
+      .card.good {
+        border-color: rgba(63, 185, 80, 0.4);
+        background: rgba(63, 185, 80, 0.05);
+      }
+      .card.good h3 { color: var(--accent-good); }
+
+      /* Speaker notes (hidden by default, toggled with S) */
+      .speaker-notes {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        max-height: 35vh;
+        overflow-y: auto;
+        background: rgba(1, 4, 9, 0.95);
+        border-top: 2px solid var(--accent-green);
+        padding: clamp(0.5rem, 1.5vw, 1rem);
+        font-size: var(--small-size);
+        color: var(--text-primary);
+        z-index: 10000;
+        line-height: 1.5;
+      }
+      .speaker-notes.show {
+        display: block;
+      }
+      .speaker-notes strong {
+        color: var(--accent-green);
+      }
+
+      /* Keyboard hint */
+      .keyboard-hint {
+        position: fixed;
+        bottom: clamp(0.5rem, 1.5vw, 1rem);
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+        color: rgba(201, 209, 217, 0.25);
+        z-index: 9998;
+        text-align: center;
+      }
+
+      /* =========================================
+         SLIDE 1 — TITLE
+         ========================================= */
+      .title-slide {
+        background:
+          radial-gradient(ellipse at 50% 40%, rgba(57, 211, 83, 0.12) 0%, transparent 60%),
+          radial-gradient(ellipse at 70% 70%, rgba(88, 166, 255, 0.08) 0%, transparent 50%),
+          var(--bg-primary);
+      }
+      .title-slide .slide-content {
+        align-items: center;
+        text-align: center;
+        gap: clamp(0.75rem, 2vw, 2rem);
+        justify-content: center;
+        position: relative;
+        padding-bottom: clamp(2.5rem, 5vh, 4rem);
+      }
+      .title-slide h1 {
+        font-size: clamp(2.5rem, 9vw, 7rem);
+        color: var(--accent-green);
+        font-weight: 700;
+        text-shadow: 0 0 40px var(--glow-green), 0 0 80px rgba(57, 211, 83, 0.15);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      .title-slide .subtitle {
+        font-size: clamp(1.1rem, 2.8vw, 2rem);
+        color: var(--accent-blue);
+        font-weight: 400;
+      }
+      .title-slide .tagline {
+        font-size: clamp(0.85rem, 1.5vw, 1.15rem);
+        color: rgba(201, 209, 217, 0.5);
+      }
+
+      /* Branch decoration — inline SVG, no absolute positioning issues */
+      .branch-decoration {
+        width: min(85%, 500px);
+        margin-top: clamp(0.5rem, 1.5vh, 1.5rem);
+      }
+      .branch-decoration svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        overflow: visible;
+      }
+
+      /* =========================================
+         SLIDE 2 — TIMELINE
+         ========================================= */
+      .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        position: relative;
+        padding-left: clamp(1.5rem, 3vw, 2.5rem);
+        flex: 1;
+        justify-content: center;
+      }
+      .timeline::before {
+        content: '';
+        position: absolute;
+        left: clamp(0.4rem, 1vw, 0.75rem);
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--accent-green), var(--accent-blue));
+        box-shadow: 0 0 6px var(--glow-green);
+      }
+      .timeline-item {
+        position: relative;
+        padding: clamp(0.25rem, 0.6vh, 0.5rem) 0;
+        display: flex;
+        align-items: center;
+        gap: clamp(0.4rem, 1vw, 0.75rem);
+      }
+      .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: calc(-1 * clamp(1.5rem, 3vw, 2.5rem) + clamp(0.15rem, 0.5vw, 0.45rem));
+        width: clamp(10px, 1.2vw, 16px);
+        height: clamp(10px, 1.2vw, 16px);
+        border-radius: 50%;
+        background: var(--bg-primary);
+        border: 2px solid var(--accent-green);
+        box-shadow: 0 0 6px var(--glow-green);
+        z-index: 1;
+        flex-shrink: 0;
+      }
+      .timeline-item:nth-child(even)::before {
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 6px var(--glow-blue);
+      }
+      .timeline-num {
+        font-size: var(--small-size);
+        color: var(--accent-green);
+        font-weight: 700;
+        min-width: 1.2em;
+      }
+      .timeline-item:nth-child(even) .timeline-num {
+        color: var(--accent-blue);
+      }
+      .timeline-label {
+        font-size: var(--body-size);
+        color: var(--text-primary);
+      }
+      .timeline-time {
+        font-size: var(--small-size);
+        color: #6e7681;
+        margin-left: auto;
+        white-space: nowrap;
+      }
+
+      /* =========================================
+         SLIDE 5 — GRID OF USES
+         ========================================= */
+      .use-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(0.5rem, 1.5vw, 1rem);
+      }
+      @media (max-width: 700px) {
+        .use-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .use-item {
+        background: var(--bg-card);
+        border: 1px solid rgba(88, 166, 255, 0.1);
+        border-radius: 6px;
+        padding: clamp(0.5rem, 1.5vw, 1rem);
+        text-align: center;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+      .use-item:hover {
+        border-color: var(--accent-green);
+        box-shadow: 0 0 12px var(--glow-green);
+      }
+      .use-icon {
+        font-size: clamp(1.2rem, 3vw, 2rem);
+        margin-bottom: clamp(0.2rem, 0.5vw, 0.4rem);
+      }
+      .use-label {
+        font-size: var(--small-size);
+        color: var(--text-primary);
+      }
+
+      /* =========================================
+         SLIDE 6 — CHECKLIST
+         ========================================= */
+      .checklist {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.6rem, 1.8vh, 1.4rem);
+        flex: 1;
+        justify-content: center;
+      }
+      .checklist li {
+        font-size: var(--body-size);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5em;
+        line-height: 1.4;
+      }
+      .checklist .check {
+        color: var(--accent-green);
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .checklist .step-detail {
+        color: #6e7681;
+        font-size: var(--small-size);
+      }
+
+      /* =========================================
+         SLIDE 7 — AUTH FLOW
+         ========================================= */
+      .auth-flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(0.5rem, 2vw, 1.5rem);
+        flex-wrap: wrap;
+        margin: var(--content-gap) 0;
+      }
+      .auth-step {
+        background: var(--bg-card);
+        border: 1px solid rgba(88, 166, 255, 0.2);
+        border-radius: 6px;
+        padding: clamp(0.4rem, 1vw, 0.75rem) clamp(0.6rem, 1.5vw, 1rem);
+        text-align: center;
+        font-size: var(--small-size);
+      }
+      .auth-arrow {
+        color: var(--accent-green);
+        font-size: clamp(1rem, 2vw, 1.5rem);
+      }
+
+      /* =========================================
+         SLIDE 6 — KEY TERMS
+         ========================================= */
+      .term-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.5rem, 1.2vw, 1rem);
+        flex: 1;
+        justify-content: center;
+      }
+      .term-list li {
+        font-size: var(--h3-size);
+        line-height: 1.5;
+        padding-left: 1.5em;
+        position: relative;
+      }
+      .term-list li::before {
+        content: '>';
+        color: var(--accent-green);
+        font-weight: 700;
+        position: absolute;
+        left: 0;
+      }
+      .term-list strong {
+        color: var(--accent-green);
+      }
+
+      /* =========================================
+         SLIDE 9 — THREE CARDS
+         ========================================= */
+      .three-col {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(0.5rem, 1.5vw, 1rem);
+      }
+      @media (max-width: 700px) {
+        .three-col {
+          grid-template-columns: 1fr;
+        }
+      }
+      .tasks-col .card li {
+        font-size: var(--body-size);
+      }
+
+      /* =========================================
+         SLIDE 10 — CORE LOOP DIAGRAM
+         ========================================= */
+      .loop-diagram {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        max-width: min(95vw, 1100px);
+        margin: 0 auto;
+        flex: 1;
+      }
+      .loop-step {
+        background: var(--bg-card);
+        border: 2px solid rgba(88, 166, 255, 0.2);
+        border-radius: 10px;
+        padding: clamp(0.8rem, 2vw, 1.75rem);
+        text-align: center;
+        position: relative;
+        flex: 1;
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        animation: cycleGlow 8s ease-in-out infinite;
+      }
+      .loop-step:nth-child(3) { animation-delay: 2s; }
+      .loop-step:nth-child(5) { animation-delay: 4s; }
+      .loop-step:nth-child(7) { animation-delay: 6s; }
+      .loop-step .step-icon {
+        font-size: clamp(1.8rem, 4vw, 3rem);
+        margin-bottom: clamp(0.2rem, 0.5vw, 0.5rem);
+      }
+      .loop-step .step-name {
+        font-size: var(--h3-size);
+        color: var(--accent-blue);
+        font-weight: 700;
+      }
+      .loop-step .step-cmd {
+        font-size: var(--small-size);
+        color: var(--accent-green);
+        margin-top: clamp(0.15rem, 0.4vw, 0.3rem);
+      }
+      .loop-step .step-desc {
+        font-size: var(--small-size);
+        color: #6e7681;
+      }
+      .loop-arrow {
+        font-size: clamp(1.5rem, 3vw, 2.5rem);
+        color: var(--accent-green);
+        padding: 0 clamp(0.2rem, 0.6vw, 0.5rem);
+        flex-shrink: 0;
+        text-shadow: 0 0 12px var(--glow-green);
+        display: flex;
+        align-items: center;
+      }
+      @media (max-width: 800px) {
+        .loop-diagram {
+          flex-direction: column;
+          gap: 0;
+        }
+        .loop-arrow {
+          transform: rotate(90deg);
+          padding: clamp(0.1rem, 0.3vw, 0.2rem) 0;
+        }
+      }
+
+      /* =========================================
+         SLIDE 13 — VSCode MOCK
+         ========================================= */
+      .vscode-mock {
+        background: #1e1e1e;
+        border: 1px solid rgba(88, 166, 255, 0.15);
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: var(--small-size);
+      }
+      .vscode-titlebar {
+        background: #323233;
+        padding: clamp(0.2rem, 0.5vw, 0.4rem) clamp(0.4rem, 1vw, 0.75rem);
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+      }
+      .vscode-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .vscode-dot.red { background: #f85149; }
+      .vscode-dot.yellow { background: #e5c07b; }
+      .vscode-dot.green { background: #3fb950; }
+      .vscode-sidebar {
+        padding: clamp(0.3rem, 0.8vw, 0.5rem);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.15rem, 0.4vw, 0.25rem);
+      }
+      .vscode-file {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        padding: clamp(0.1rem, 0.3vw, 0.2rem) clamp(0.2rem, 0.5vw, 0.4rem);
+        border-radius: 3px;
+        color: var(--text-primary);
+      }
+      .vscode-file.modified {
+        color: #e5c07b;
+      }
+      .vscode-file .badge {
+        margin-left: auto;
+        font-size: 0.75em;
+        background: var(--accent-green);
+        color: var(--bg-primary);
+        border-radius: 3px;
+        padding: 0 0.3em;
+        font-weight: 700;
+      }
+      .vscode-actions {
+        padding: clamp(0.3rem, 0.8vw, 0.5rem);
+        border-top: 1px solid rgba(255,255,255,0.1);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.15rem, 0.4vw, 0.25rem);
+      }
+      .vscode-btn {
+        background: #0e639c;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        padding: clamp(0.15rem, 0.4vw, 0.3rem) clamp(0.3rem, 0.8vw, 0.5rem);
+        font-family: var(--font-mono);
+        font-size: inherit;
+        text-align: center;
+      }
+
+      /* =========================================
+         SLIDE 15 — BRANCH DIAGRAM
+         ========================================= */
+      .branch-diagram {
+        position: relative;
+        width: 100%;
+        max-width: min(90vw, 700px);
+        height: clamp(80px, 15vh, 140px);
+        margin: 0 auto;
+      }
+
+      /* =========================================
+         SLIDE 17 — PR FLOW
+         ========================================= */
+      .pr-flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(0.5rem, 1.5vw, 1.2rem);
+        flex-wrap: wrap;
+        margin: var(--content-gap) 0;
+      }
+      .pr-node {
+        background: var(--bg-card);
+        border: 1px solid rgba(88, 166, 255, 0.2);
+        border-radius: 6px;
+        padding: clamp(0.5rem, 1.2vw, 0.8rem) clamp(0.75rem, 1.8vw, 1.2rem);
+        font-size: var(--body-size);
+        color: var(--text-primary);
+        text-align: center;
+      }
+      .pr-node.merged {
+        border-color: rgba(63, 185, 80, 0.4);
+        color: var(--accent-good);
+      }
+      .pr-arrow {
+        color: var(--accent-green);
+        font-size: clamp(1.2rem, 2.5vw, 2rem);
+      }
+
+      /* =========================================
+         SLIDE 18 — CONFLICT MARKERS
+         ========================================= */
+      .conflict-block {
+        background: var(--bg-secondary);
+        border: 1px solid rgba(248, 81, 73, 0.2);
+        border-radius: 6px;
+        padding: clamp(0.5rem, 1.5vw, 1rem);
+        font-size: var(--code-size);
+        line-height: 1.6;
+      }
+      .conflict-marker { color: var(--accent-red); font-weight: 700; }
+      .conflict-ours { color: var(--accent-blue); }
+      .conflict-sep { color: var(--accent-red); font-weight: 700; }
+      .conflict-theirs { color: var(--accent-green); }
+
+      /* =========================================
+         SLIDE 20 — PANIC CARDS
+         ========================================= */
+      .panic-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(0.4rem, 1vw, 0.75rem);
+      }
+      @media (max-width: 700px) {
+        .panic-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panic-card {
+        background: var(--bg-card);
+        border: 1px solid rgba(248, 81, 73, 0.15);
+        border-radius: 6px;
+        padding: clamp(0.5rem, 1.2vw, 0.75rem);
+      }
+      .panic-card h4 {
+        font-size: var(--small-size);
+        color: var(--accent-red);
+        margin-bottom: clamp(0.15rem, 0.4vw, 0.25rem);
+        font-weight: 600;
+      }
+      .panic-card p {
+        font-size: var(--small-size);
+        color: var(--text-primary);
+        line-height: 1.4;
+      }
+      .panic-card code {
+        color: var(--accent-green);
+        background: rgba(57, 211, 83, 0.08);
+        padding: 0.1em 0.3em;
+        border-radius: 3px;
+        font-size: 0.9em;
+      }
+
+      /* =========================================
+         SLIDE 21 — DEPLOY STEPS
+         ========================================= */
+      .deploy-callout {
+        background: rgba(63, 185, 80, 0.1);
+        border: 2px solid var(--accent-good);
+        border-radius: 8px;
+        padding: clamp(0.4rem, 1vw, 0.75rem);
+        text-align: center;
+        font-size: var(--body-size);
+        color: var(--accent-green);
+        font-weight: 600;
+        margin-top: var(--element-gap);
+        text-shadow: 0 0 20px var(--glow-green);
+        animation: glowPulse 3s ease-in-out infinite;
+      }
+
+      /* =========================================
+         SLIDE 22 — RECAP
+         ========================================= */
+      .recap-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(0.3rem, 0.8vw, 0.5rem);
+      }
+      @media (max-width: 700px) {
+        .recap-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .recap-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        font-size: var(--body-size);
+        padding: clamp(0.2rem, 0.5vw, 0.35rem) 0;
+      }
+      .recap-icon {
+        color: var(--accent-green);
+        font-weight: 700;
+        width: 1.5em;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      /* =========================================
+         SLIDE 23 — CHEAT SHEET
+         ========================================= */
+      .resource-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(0.2rem, 0.5vh, 0.4rem);
+      }
+      .resource-list li {
+        font-size: var(--body-size);
+        line-height: 1.4;
+        color: var(--text-primary);
+      }
+      .resource-list li strong {
+        color: var(--accent-blue);
+      }
+
+      /* =========================================
+         SLIDE 24 — END / Q&A
+         ========================================= */
+      .end-slide .slide-content {
+        align-items: center;
+        text-align: center;
+        gap: clamp(0.75rem, 2vw, 2rem);
+      }
+      .end-slide h1 {
+        font-size: clamp(2rem, 6vw, 4.5rem);
+        color: var(--accent-green);
+        font-weight: 700;
+        text-shadow: 0 0 30px var(--glow-green);
+      }
+      .end-contact {
+        font-size: var(--body-size);
+        color: #6e7681;
+      }
+      .end-echo {
+        font-size: var(--h3-size);
+        color: var(--accent-blue);
+      }
+
+      /* =========================================
+         SLIDE 14 — BREAK
+         ========================================= */
+      .break-slide .slide-content {
+        align-items: center;
+        text-align: center;
+        gap: clamp(0.5rem, 1.5vw, 1.5rem);
+      }
+      .break-slide h2 {
+        font-size: clamp(2rem, 6vw, 4rem);
+        color: var(--accent-green);
+        text-shadow: 0 0 20px var(--glow-green);
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Progress bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Nav dots -->
+    <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+
+    <!-- Keyboard hint -->
+    <div class="keyboard-hint decorative">Arrow keys / Space to navigate &middot; S for speaker notes</div>
+
+    <!-- Speaker notes panel -->
+    <div class="speaker-notes" id="speakerNotes"></div>
+
+    <!-- ============================================================
+         SLIDE 1 — TITLE
+         ============================================================ -->
+    <section class="slide title-slide" data-notes="Welcome everyone! This workshop assumes zero prior experience with Git or GitHub. By the end, you'll have a live website deployed from code you wrote and pushed yourself. Make sure you have VSCode open and a browser ready. Quick note: we'll be using Windows today since that's what most of you have, but everything we type in the terminal works identically on Mac and Linux — it's the same Git everywhere.">
+      <div class="slide-content">
+        <h1 class="reveal">> git workshop<span class="cursor">&#9612;</span></h1>
+        <p class="subtitle reveal">From Zero to Your First Deployment</p>
+        <div class="branch-decoration reveal">
+          <svg viewBox="0 0 500 70" xmlns="http://www.w3.org/2000/svg">
+            <line x1="30" y1="45" x2="470" y2="45" stroke="#39d353" stroke-width="2.5" style="filter:drop-shadow(0 0 4px rgba(57,211,83,0.5))"/>
+            <path d="M150,45 Q180,10 230,10 L320,10 Q370,10 400,45" fill="none" stroke="#58a6ff" stroke-width="2.5" style="filter:drop-shadow(0 0 4px rgba(88,166,255,0.4))"/>
+            <circle cx="30" cy="45" r="5" fill="#39d353" style="filter:drop-shadow(0 0 6px rgba(57,211,83,0.6))"/>
+            <circle cx="150" cy="45" r="5" fill="#39d353" style="filter:drop-shadow(0 0 6px rgba(57,211,83,0.6))"/>
+            <circle cx="400" cy="45" r="5" fill="#39d353" style="filter:drop-shadow(0 0 6px rgba(57,211,83,0.6))"/>
+            <circle cx="470" cy="45" r="5" fill="#39d353" style="filter:drop-shadow(0 0 6px rgba(57,211,83,0.6))"/>
+            <circle cx="230" cy="10" r="5" fill="#58a6ff" style="filter:drop-shadow(0 0 6px rgba(88,166,255,0.5))"/>
+            <circle cx="275" cy="10" r="5" fill="#58a6ff" style="filter:drop-shadow(0 0 6px rgba(88,166,255,0.5))"/>
+            <circle cx="320" cy="10" r="5" fill="#58a6ff" style="filter:drop-shadow(0 0 6px rgba(88,166,255,0.5))"/>
+          </svg>
+        </div>
+        <p class="reveal" style="position:absolute; bottom:clamp(1rem, 3vh, 2.5rem); font-size:var(--small-size); color:#6e7681;">Abdallah Dahouk &middot; <span style="color:var(--accent-blue);">@ad-pen</span></p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 2 — AGENDA
+         ============================================================ -->
+    <section class="slide" data-notes="Here's our roadmap. We'll alternate between me explaining concepts and you following along hands-on. Don't worry about falling behind — I'll pause at each step. The break is around the halfway mark.">
+      <div class="slide-content">
+        <h2 class="reveal">Workshop Roadmap</h2>
+        <div class="timeline stagger-reveal">
+          <div class="timeline-item"><span class="timeline-num">1</span><span class="timeline-label">Why Git & GitHub? + Terminology</span><span class="timeline-time">15 min</span></div>
+          <div class="timeline-item"><span class="timeline-num">2</span><span class="timeline-label">Setup & First Repo</span><span class="timeline-time">15 min</span></div>
+          <div class="timeline-item"><span class="timeline-num">3</span><span class="timeline-label">File Lifecycle & The Core Loop</span><span class="timeline-time">20 min</span></div>
+          <div class="timeline-item"><span class="timeline-num">4</span><span class="timeline-label">&#9749; Break</span><span class="timeline-time">10 min</span></div>
+          <div class="timeline-item"><span class="timeline-num">5</span><span class="timeline-label">Branching & Pull Requests</span><span class="timeline-time">15 min</span></div>
+          <div class="timeline-item"><span class="timeline-num">6</span><span class="timeline-label">Merge Conflicts & Orientation Tools</span><span class="timeline-time">10 min</span></div>
+          <div class="timeline-item"><span class="timeline-num">7</span><span class="timeline-label">Deploy with GitHub Pages</span><span class="timeline-time">5 min</span></div>
+          <div class="timeline-item"><span class="timeline-num">8</span><span class="timeline-label">Wrap-Up & Resources</span><span class="timeline-time">5 min</span></div>
+        </div>
+      </div>
+      <span class="slide-number">2 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 3 — WHY VERSION CONTROL?
+         ============================================================ -->
+    <section class="slide" data-notes="Everyone's been here — the 'final' file that has 12 versions. Git solves this by tracking every change with a message explaining what changed and why. It's like Google Docs version history, but it works for any file and gives you much more control. ~2 min on this slide.">
+      <div class="slide-content">
+        <h2 class="reveal">Why Version Control?</h2>
+        <div class="two-col">
+          <div class="card bad reveal">
+            <h3>Without Version Control</h3>
+            <ul>
+              <li>report_final.docx</li>
+              <li>report_final_v2.docx</li>
+              <li>report_FINAL_REAL.docx</li>
+              <li>report_FINAL_REAL_thisone.docx</li>
+            </ul>
+          </div>
+          <div class="card good reveal">
+            <h3>With Version Control</h3>
+            <ul>
+              <li>Add introduction</li>
+              <li>Fix typo in conclusion</li>
+              <li>Update references</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout blue reveal">Think Google Docs version history, but for <strong>everything</strong>.</div>
+      </div>
+      <span class="slide-number">3 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 4 — GIT vs GITHUB
+         ============================================================ -->
+    <section class="slide" data-notes="This is the most common point of confusion. Git is the version control tool — it runs locally on your machine. GitHub is just one of many websites that can host Git repositories (GitLab and Bitbucket are others). You can use Git without GitHub, but not GitHub without Git. ~3 min.">
+      <div class="slide-content">
+        <h2 class="reveal">Git vs GitHub</h2>
+        <div class="two-col">
+          <div class="card reveal" style="border-color: rgba(63, 185, 80, 0.3);">
+            <h3>Git</h3>
+            <ul>
+              <li>A tool on your computer</li>
+              <li>Tracks changes to files</li>
+              <li>Works completely offline</li>
+              <li>Created by Linus Torvalds, 2005</li>
+            </ul>
+          </div>
+          <div class="card reveal" style="border-color: rgba(88, 166, 255, 0.3);">
+            <h3 style="color: var(--accent-blue);">GitHub</h3>
+            <ul>
+              <li>A website (github.com)</li>
+              <li>Hosts your Git repos online</li>
+              <li>Adds collaboration features</li>
+              <li>Owned by Microsoft</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout reveal"><span class="comment">// Git is the engine. GitHub is the garage.</span></div>
+      </div>
+      <span class="slide-number">4 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 5 — WHAT CAN YOU USE IT FOR?
+         ============================================================ -->
+    <section class="slide" data-notes="Git works on any text-based file. If you're a researcher, writer, or student — you can benefit from version control. The key is that it tracks changes line by line, so it works best with plain text formats. ~2 min.">
+      <div class="slide-content">
+        <h2 class="reveal">What Can You Use It For?</h2>
+        <div class="use-grid">
+          <div class="use-item reveal"><div class="use-icon">&lt;/&gt;</div><div class="use-label">Code projects</div></div>
+          <div class="use-item reveal"><div class="use-icon">&#128221;</div><div class="use-label">Writing & research notes</div></div>
+          <div class="use-item reveal"><div class="use-icon">&#127760;</div><div class="use-label">Personal website / portfolio</div></div>
+          <div class="use-item reveal"><div class="use-icon">&#9881;</div><div class="use-label">Config files & dotfiles</div></div>
+          <div class="use-item reveal"><div class="use-icon">&#128101;</div><div class="use-label">Collaboration on text projects</div></div>
+          <div class="use-item reveal"><div class="use-icon">&#128196;</div><div class="use-label">LaTeX & academic work</div></div>
+        </div>
+        <div class="callout reveal"><span class="prompt">$ </span>echo "Not just for programmers!"</div>
+      </div>
+      <span class="slide-number">5 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 6 — KEY TERMS
+         ============================================================ -->
+    <section class="slide" data-notes="~2 min. These words will come up constantly — make sure everyone has a mental model before diving into commands. Repository = project folder. Commit = snapshot. Branch = parallel copy. Remote = the GitHub version. Don't over-explain — they'll see each one in action soon.">
+      <div class="slide-content">
+        <h2 class="reveal">Terminology</h2>
+        <ul class="term-list">
+          <li class="reveal"><strong>Repo</strong> &mdash; your project folder</li>
+          <li class="reveal"><strong>Remote</strong> &mdash; the version on GitHub</li>
+          <li class="reveal"><strong>Local</strong> &mdash; the version on your computer</li>
+          <li class="reveal"><strong>Commit</strong> &mdash; a saved checkpoint</li>
+          <li class="reveal"><strong>Clone</strong> &mdash; download a repo to your computer</li>
+        </ul>
+        <div class="callout reveal"><span class="comment"># Don't memorize &mdash; you'll see each one in action shortly.</span></div>
+      </div>
+      <span class="slide-number">6 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 7 — SETUP CHECKLIST
+         ============================================================ -->
+    <section class="slide" data-notes="~5 min for setup. Monitor chat to help anyone stuck. The Git installer has many screens — tell them to just click Next with defaults. The one screen that matters: 'Adjusting your PATH environment' — the middle option ('Git from the command line AND from 3rd-party software') should be selected by default. After install, verify in VSCode terminal with `git --version`. If VSCode's terminal shows PowerShell, that's fine — git commands work the same. Mention verbally: these git commands are identical on Mac and Linux, it's just the install that differs.">
+      <div class="slide-content">
+        <h2 class="reveal">Setup Checklist</h2>
+        <div class="two-col" style="align-content:center; flex:1; align-items:start; padding-top:clamp(1rem, 4vh, 3rem);">
+          <div class="reveal">
+            <h3 style="color:var(--accent-blue); margin-bottom:var(--content-gap);">Install</h3>
+            <ul class="term-list" style="flex:unset;">
+              <li><strong>GitHub account</strong> &mdash; github.com</li>
+              <li><strong>Git</strong> &mdash; git-scm.com &rarr; run installer<br><span style="color:#6e7681; font-size:var(--small-size);">Use defaults &middot; "Git from command line and 3rd-party software"</span></li>
+              <li><strong>VSCode</strong> &mdash; code.visualstudio.com</li>
+            </ul>
+          </div>
+          <div class="reveal">
+            <h3 style="color:var(--accent-blue); margin-bottom:var(--content-gap);">Configure</h3>
+            <p style="font-size:var(--body-size); margin-bottom:var(--element-gap);">Open VSCode &rarr; Terminal (<code style="color:var(--accent-green)">Ctrl+`</code>)</p>
+            <div class="code-block" style="line-height:1.8;">
+              <span class="prompt">$ </span>git config --global user.name <span class="string">"Your Name"</span><br>
+              <span class="prompt">$ </span>git config --global user.email <span class="string">"you@example.com"</span>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-comment reveal"># Everything from here on happens inside VSCode's terminal</div>
+      </div>
+      <span class="slide-number">7 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 7 — YOUR FIRST REPO (tasks-style)
+         ============================================================ -->
+    <section class="slide" data-notes="~10 min. Three tasks, do them one at a time. TASK 1 (account): quick — most may already have one. TASK 2 (auth): THIS IS WHERE PEOPLE GET STUCK. Git for Windows ships with Git Credential Manager (GCM) which pops a browser for OAuth — much easier than tokens. The auth won't actually trigger until they push later, so just mention it here: 'when you push for the first time, a browser window will pop up asking you to sign in to GitHub — just click Authorize.' If GCM fails later, fall back to PAT: GitHub → Settings → Developer Settings → Personal Access Tokens → Classic → Generate with 'repo' scope → paste as password. TASK 3 (repo): Do this live. Go slow — narrate every click. Make sure everyone has a cloned repo before moving on. The README checkbox gives us something to start with so the repo isn't empty.">
+      <div class="slide-content">
+        <h2 class="reveal">Your First Repo &mdash; 3 Tasks</h2>
+        <div class="three-col tasks-col" style="align-items:stretch;">
+          <div class="card reveal" style="border-color: rgba(63, 185, 80, 0.3);">
+            <h3>Task 1: Account</h3>
+            <ul>
+              <li>Go to github.com</li>
+              <li>Sign up (or sign in)</li>
+            </ul>
+          </div>
+          <div class="card reveal" style="border-color: rgba(88, 166, 255, 0.3);">
+            <h3 style="color:var(--accent-blue);">Task 2: Authenticate</h3>
+            <ul>
+              <li>First <code style="color:var(--accent-green)">git push</code> &rarr; browser opens</li>
+              <li>Sign in &amp; click <strong>Authorize</strong></li>
+              <li>Git remembers you &mdash; done!</li>
+            </ul>
+          </div>
+          <div class="card reveal" style="border-color: rgba(63, 185, 80, 0.3);">
+            <h3>Task 3: Create Repo</h3>
+            <ul>
+              <li>Green <strong style="color:var(--accent-good)">"New"</strong> button</li>
+              <li>Name: <code style="color:var(--accent-green)">my-first-site</code></li>
+              <li>&#10003; "Add a README file"</li>
+              <li><strong style="color:var(--accent-good)">Create repository</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="code-block reveal" style="margin-top:var(--element-gap)">
+          <span class="prompt">$ </span>git clone <span class="string">&lt;your-url&gt;</span>&ensp;&ensp;&ensp;<span class="comment"># Green "Code" button &rarr; copy HTTPS URL</span><br>
+          <span class="prompt">$ </span>cd my-first-site
+        </div>
+      </div>
+      <span class="slide-number">8 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 9 — FILES IN EVERY REPO
+         ============================================================ -->
+    <section class="slide" data-notes="Quick overview — 2 min max. Don't deep-dive here. README is the one they'll edit today. Mention .gitignore becomes important once they have real projects with API keys or node_modules. LICENSE is just awareness — GitHub lets you pick one when creating a repo. If someone asks about Markdown, tell them it's like a simpler version of HTML.">
+      <div class="slide-content">
+        <h2 class="reveal">Files You'll See in Every Repo</h2>
+        <div class="three-col">
+          <div class="card reveal">
+            <h3>README.md</h3>
+            <p style="font-size:var(--small-size); color:var(--text-primary); line-height:1.4;">The front page of your project. GitHub renders it.<br><br><code style="color:var(--accent-green); font-size:0.9em"># Heading</code><br><code style="color:var(--accent-green); font-size:0.9em">**bold**</code><br><code style="color:var(--accent-green); font-size:0.9em">- list</code></p>
+          </div>
+          <div class="card reveal">
+            <h3>.gitignore</h3>
+            <p style="font-size:var(--small-size); color:var(--text-primary); line-height:1.4;">Files Git should skip.<br><br>Never commit <code style="color:var(--accent-red); font-size:0.9em">.env</code> (secrets!)<br>or <code style="color:var(--accent-red); font-size:0.9em">node_modules/</code></p>
+          </div>
+          <div class="card reveal">
+            <h3>LICENSE</h3>
+            <p style="font-size:var(--small-size); color:var(--text-primary); line-height:1.4;">How others can use your code.<br><br><strong style="color:var(--accent-blue)">MIT</strong> = do anything<br><strong style="color:var(--accent-blue)">GPL</strong> = share changes<br>Don't stress now.</p>
+          </div>
+        </div>
+      </div>
+      <span class="slide-number">9 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 10 — FILE LIFECYCLE
+         ============================================================ -->
+    <section class="slide" data-notes="~2 min. Walk through the cycle: you edit a file, it becomes 'modified'. You stage it with git add, it becomes 'staged'. You commit it, it's saved as a snapshot. Then you're back to unmodified until you change something again. This is the mental model behind every git command they'll use next." style="background: radial-gradient(ellipse at 50% 50%, rgba(57, 211, 83, 0.1) 0%, transparent 55%), radial-gradient(ellipse at 80% 30%, rgba(88, 166, 255, 0.07) 0%, transparent 45%), var(--bg-primary);">
+      <div class="slide-content">
+        <h2 class="reveal">How Git Sees Your Files</h2>
+        <div class="lifecycle-diagram" style="flex:1; display:flex; align-items:center; justify-content:center; padding:clamp(0.5rem, 2vh, 2rem) 0;">
+          <svg viewBox="0 0 1060 350" class="reveal" style="width:100%; max-width:min(95vw, 1100px); display:block;">
+            <defs>
+              <marker id="lc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#39d353"/>
+              </marker>
+              <filter id="glow-blue" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
+              <filter id="glow-red" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
+              <filter id="glow-yellow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
+              <filter id="glow-grn" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
+            </defs>
+            <!-- Boxes -->
+            <rect x="15" y="60" width="180" height="140" rx="12" fill="#161b22" stroke="#58a6ff" stroke-width="2.5" style="filter:drop-shadow(0 0 8px rgba(88,166,255,0.4))"/>
+            <text x="105" y="118" text-anchor="middle" fill="#58a6ff" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">Unmodified</text>
+            <text x="105" y="158" text-anchor="middle" fill="#6e7681" font-family="JetBrains Mono, monospace" font-size="15">clean working dir</text>
+
+            <rect x="295" y="60" width="180" height="140" rx="12" fill="#161b22" stroke="#f85149" stroke-width="2.5" style="filter:drop-shadow(0 0 8px rgba(248,81,73,0.4))"/>
+            <text x="385" y="118" text-anchor="middle" fill="#f85149" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">Modified</text>
+            <text x="385" y="158" text-anchor="middle" fill="#6e7681" font-family="JetBrains Mono, monospace" font-size="15">changes on disk</text>
+
+            <rect x="575" y="60" width="180" height="140" rx="12" fill="#161b22" stroke="#d29922" stroke-width="2.5" style="filter:drop-shadow(0 0 8px rgba(210,153,34,0.4))"/>
+            <text x="665" y="118" text-anchor="middle" fill="#d29922" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">Staged</text>
+            <text x="665" y="158" text-anchor="middle" fill="#6e7681" font-family="JetBrains Mono, monospace" font-size="15">ready to commit</text>
+
+            <rect x="865" y="60" width="180" height="140" rx="12" fill="#161b22" stroke="#39d353" stroke-width="2.5" style="filter:drop-shadow(0 0 8px rgba(57,211,83,0.4))"/>
+            <text x="955" y="118" text-anchor="middle" fill="#39d353" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">Committed</text>
+            <text x="955" y="158" text-anchor="middle" fill="#6e7681" font-family="JetBrains Mono, monospace" font-size="15">saved snapshot</text>
+
+            <!-- Arrows between boxes -->
+            <line x1="195" y1="130" x2="293" y2="130" stroke="#39d353" stroke-width="3.5" marker-end="url(#lc-arrow)"/>
+            <line x1="475" y1="130" x2="573" y2="130" stroke="#39d353" stroke-width="3.5" marker-end="url(#lc-arrow)"/>
+            <line x1="755" y1="130" x2="863" y2="130" stroke="#39d353" stroke-width="3.5" marker-end="url(#lc-arrow)"/>
+
+            <!-- Labels on arrows -->
+            <text x="244" y="118" text-anchor="middle" fill="#c9d1d9" font-family="JetBrains Mono, monospace" font-size="15">edit</text>
+            <text x="524" y="118" text-anchor="middle" fill="#c9d1d9" font-family="JetBrains Mono, monospace" font-size="15">git add</text>
+            <text x="809" y="118" text-anchor="middle" fill="#c9d1d9" font-family="JetBrains Mono, monospace" font-size="15">git commit</text>
+
+            <!-- Return arrow -->
+            <path d="M955,200 L955,280 Q955,295 940,295 L120,295 Q105,295 105,280 L105,200" fill="none" stroke="#39d353" stroke-width="2.5" stroke-dasharray="8,5" marker-end="url(#lc-arrow)"/>
+            <text x="530" y="325" text-anchor="middle" fill="#6e7681" font-family="JetBrains Mono, monospace" font-size="15">back to unmodified</text>
+          </svg>
+        </div>
+        <div class="callout reveal"><span class="comment"># Every file loops through these states. The core loop commands map directly to these steps.</span></div>
+      </div>
+      <span class="slide-number">10 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 11 — THE CORE LOOP
+         ============================================================ -->
+    <section class="slide" data-notes="Spend time on this diagram. Explain each step with an analogy: Edit = writing a letter, Stage = putting letters in an envelope (choosing what to send), Commit = sealing the envelope with a label, Push = mailing it. The staging area is the part that confuses people most — emphasize that `git add` doesn't save anything yet, it just prepares files for the next commit. ~5 min, then move to hands-on.">
+      <div class="slide-content">
+        <h2 class="reveal">The Core Loop</h2>
+        <div class="loop-diagram">
+          <div class="loop-step reveal">
+            <div class="step-icon">&#9999;&#65039;</div>
+            <div class="step-name">edit</div>
+            <div class="step-cmd">files change on disk</div>
+          </div>
+          <div class="loop-arrow reveal">&#10132;</div>
+          <div class="loop-step reveal">
+            <div class="step-icon">+</div>
+            <div class="step-name">add</div>
+            <div class="step-cmd">git add .</div>
+          </div>
+          <div class="loop-arrow reveal">&#10132;</div>
+          <div class="loop-step reveal">
+            <div class="step-icon">&#10003;</div>
+            <div class="step-name">commit</div>
+            <div class="step-cmd">git commit -m "msg"</div>
+          </div>
+          <div class="loop-arrow reveal">&#10132;</div>
+          <div class="loop-step reveal">
+            <div class="step-icon">&#8593;</div>
+            <div class="step-name">push</div>
+            <div class="step-cmd">git push</div>
+          </div>
+        </div>
+        <div class="bottom-comment reveal">// This is 90% of your daily Git usage &mdash; "origin" = the GitHub copy of your repo</div>
+      </div>
+      <span class="slide-number">11 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 10 — HANDS-ON: CREATE & PUSH
+         ============================================================ -->
+    <section class="slide" data-notes="~10 min total. Have them create index.html, type or paste the HTML, and save (Ctrl+S). Don't rush — some people have never written HTML. Then do each git command one at a time. After `git status`, explain colors: red = untracked, green = staged. After commit, explain that -m describes WHAT you did. After push, have everyone refresh their GitHub repo page and confirm the file appears. If push fails → auth issue, browser should pop up for GCM login.">
+      <div class="slide-content">
+        <h2 class="reveal">Hands-On: Create &amp; Push</h2>
+        <div class="two-col">
+          <div class="reveal">
+            <h3>1. Create <code style="color:var(--accent-green)">index.html</code></h3>
+            <div class="code-block" style="font-size:var(--body-size); line-height:1.4; margin-top:var(--element-gap);">
+              <span class="tag">&lt;!DOCTYPE html&gt;</span><br>
+              <span class="tag">&lt;html&gt;</span><br>
+              <span class="tag">&lt;head&gt;</span><br>
+              &ensp;&ensp;<span class="tag">&lt;title&gt;</span>My Site<span class="tag">&lt;/title&gt;</span><br>
+              <span class="tag">&lt;/head&gt;</span><br>
+              <span class="tag">&lt;body&gt;</span><br>
+              &ensp;&ensp;<span class="tag">&lt;h1&gt;</span>Hello World!<span class="tag">&lt;/h1&gt;</span><br>
+              &ensp;&ensp;<span class="tag">&lt;p&gt;</span>My first Git project.<span class="tag">&lt;/p&gt;</span><br>
+              <span class="tag">&lt;/body&gt;</span><br>
+              <span class="tag">&lt;/html&gt;</span>
+            </div>
+          </div>
+          <div class="reveal">
+            <h3>2. Save &amp; push it</h3>
+            <div class="code-block" style="font-size:var(--body-size); line-height:1.6; margin-top:var(--element-gap);">
+              <span class="prompt">$ </span>git clone <span class="string">&lt;repo-name&gt;</span><br>
+              <span class="prompt">$ </span>git status<span class="comment">&ensp;&ensp;# red = untracked</span><br>
+              <span class="prompt">$ </span>git add .<br>
+              <span class="prompt">$ </span>git status<span class="comment">&ensp;&ensp;# green = staged</span><br>
+              <span class="prompt">$ </span>git commit -m <span class="string">"Add index.html"</span><br>
+              <span class="prompt">$ </span>git push
+            </div>
+            <div class="callout" style="background:rgba(63,185,80,0.1); border-left-color:var(--accent-good); margin-top:var(--element-gap);">
+              <strong style="color:var(--accent-good)">&#10003; Check GitHub &mdash; your file is there!</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="slide-number">12 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE — DEPLOY WITH GITHUB PAGES
+         ============================================================ -->
+    <section class="slide" data-notes="~5 min. This is the payoff moment — the whole workshop leads to this. Have everyone follow along and wait for their site to go live. It takes 1-3 minutes. Ask them to share URLs in chat. Common 404 fixes: file must be named exactly `index.html` (not `Index.html` — Windows doesn't care about case but GitHub does!), must be in repo root (not a subfolder), and they must have merged their PR back to main first.">
+      <div class="slide-content" style="justify-content:start; padding-top:clamp(2rem, 6vh, 5rem);">
+        <h2 class="reveal">Deploy with GitHub Pages</h2>
+        <ol class="checklist" style="font-size:var(--h3-size);">
+          <li class="reveal"><span class="check">1</span><span>Make sure you're on <code style="color:var(--accent-green)">main</code> and <code style="color:var(--accent-green)">index.html</code> is pushed</span></li>
+          <li class="reveal"><span class="check">2</span><span>Repo &rarr; <strong style="color:var(--accent-blue)">Settings</strong> &rarr; <strong style="color:var(--accent-blue)">Pages</strong></span></li>
+          <li class="reveal"><span class="check">3</span><span>Source: "Deploy from a branch" &rarr; <code style="color:var(--accent-green)">main</code> &rarr; <code style="color:var(--accent-green)">/ (root)</code></span></li>
+          <li class="reveal"><span class="check">4</span><span><strong style="color:var(--accent-good)">Save</strong> &rarr; wait ~1 minute</span></li>
+          <li class="reveal"><span class="check">5</span><span>Live at: <code style="color:var(--accent-blue)">https://yourusername.github.io/my-first-site/</code></span></li>
+        </ol>
+        <div class="deploy-callout reveal">> You just deployed a website by pushing code to GitHub. That's real.</div>
+      </div>
+      <span class="slide-number">13 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE — BREAK
+         ============================================================ -->
+    <section class="slide break-slide" data-notes="You're at the halfway point (~45 min in). During the break, monitor chat for anyone stuck. Common Windows issues at this point: authentication failures (re-do GCM flow or fall back to PAT), wrong directory in terminal (they're in C:\\Users\\Name instead of inside the cloned folder — use `cd my-first-site`), forgot to save the file before committing (Ctrl+S!), or VSCode opened a different terminal type (PowerShell vs cmd — both work fine for git).">
+      <div class="slide-content">
+        <h2 class="reveal">&#9749; Break &mdash; 10 minutes</h2>
+        <p class="reveal" style="font-size:var(--body-size); color:#6e7681;">Stretch. Grab coffee. Check that your push worked on GitHub.</p>
+        <p class="reveal" style="font-size:var(--small-size); color:rgba(201,209,217,0.3); margin-top:var(--content-gap);"><span class="cursor">&#9612;</span></p>
+      </div>
+      <span class="slide-number">13 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 15 — BRANCHING: WHY?
+         ============================================================ -->
+    <section class="slide" data-notes="~3 min. The key insight: branching lets you try things without risking the working version. In a team, everyone works on their own branch and merges when ready. Even solo, it's good practice to keep main clean. Draw the diagram or animate it on screen.">
+      <div class="slide-content">
+        <h2 class="reveal">Branching: Why?</h2>
+        <div class="branch-diagram reveal">
+          <svg viewBox="0 0 500 100" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; position:absolute; inset:0;">
+            <line x1="25" y1="65" x2="475" y2="65" stroke="#39d353" stroke-width="3" style="filter:drop-shadow(0 0 4px rgba(57,211,83,0.5))"/>
+            <path d="M125,65 C155,65 155,25 185,25" fill="none" stroke="#58a6ff" stroke-width="3" style="filter:drop-shadow(0 0 4px rgba(88,166,255,0.4))"/>
+            <line x1="185" y1="25" x2="340" y2="25" stroke="#58a6ff" stroke-width="3" style="filter:drop-shadow(0 0 4px rgba(88,166,255,0.4))"/>
+            <path d="M340,25 C370,25 370,65 400,65" fill="none" stroke="#58a6ff" stroke-width="3" style="filter:drop-shadow(0 0 4px rgba(88,166,255,0.4))"/>
+            <circle cx="40" cy="65" r="6" fill="#39d353" style="filter:drop-shadow(0 0 6px rgba(57,211,83,0.6))"/>
+            <circle cx="125" cy="65" r="6" fill="#39d353" style="filter:drop-shadow(0 0 6px rgba(57,211,83,0.6))"/>
+            <circle cx="400" cy="65" r="6" fill="#39d353" style="filter:drop-shadow(0 0 6px rgba(57,211,83,0.6))"/>
+            <circle cx="460" cy="65" r="6" fill="#39d353" style="filter:drop-shadow(0 0 6px rgba(57,211,83,0.6))"/>
+            <circle cx="220" cy="25" r="6" fill="#58a6ff" style="filter:drop-shadow(0 0 6px rgba(88,166,255,0.5))"/>
+            <circle cx="275" cy="25" r="6" fill="#58a6ff" style="filter:drop-shadow(0 0 6px rgba(88,166,255,0.5))"/>
+            <circle cx="320" cy="25" r="6" fill="#58a6ff" style="filter:drop-shadow(0 0 6px rgba(88,166,255,0.5))"/>
+            <text x="25" y="90" fill="#39d353" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">main</text>
+            <text x="230" y="16" fill="#58a6ff" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">feature</text>
+          </svg>
+        </div>
+        <p class="reveal" style="font-size:var(--body-size); text-align:center; color:var(--text-bright);">A branch is a <strong style="color:var(--accent-blue)">parallel universe</strong> for your project.<br>Main stays safe while you experiment.</p>
+        <div class="callout blue reveal" style="text-align:center;">Use case: new feature, bug fix, experiment &mdash; anything you're not sure about yet.</div>
+      </div>
+      <span class="slide-number">14 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 13 — PULL REQUESTS
+         ============================================================ -->
+    <section class="slide" data-notes="~5 min. Walk through creating and merging a PR on screen. Click through each step. If time permits and the group is engaged: have participants pair up, add each other as collaborators (repo Settings → Collaborators → Add), and open PRs on each other's repos. This is optional but makes PRs feel much more real.">
+      <div class="slide-content" style="justify-content:space-evenly;">
+        <h2 class="reveal">Pull Requests</h2>
+        <p class="reveal" style="font-size:var(--h3-size); color:var(--text-bright);">A Pull Request = a <strong style="color:var(--accent-blue)">request to merge</strong> your branch into main</p>
+        <div class="pr-flow reveal">
+          <div class="pr-node">add-style</div>
+          <span class="pr-arrow">&rarr;</span>
+          <div class="pr-node">PR</div>
+          <span class="pr-arrow">&rarr;</span>
+          <div class="pr-node">Review</div>
+          <span class="pr-arrow">&rarr;</span>
+          <div class="pr-node">Merge</div>
+          <span class="pr-arrow">&rarr;</span>
+          <div class="pr-node merged">&#10003; main updated</div>
+        </div>
+        <div class="callout blue reveal">Click "Compare &amp; pull request" &rarr; add description &rarr; "Create" &rarr; "Merge"</div>
+      </div>
+      <span class="slide-number">15 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 18 — MERGE CONFLICTS
+         ============================================================ -->
+    <section class="slide" data-notes="~5 min. If possible, demo a conflict live: edit the same line on GitHub (web editor) and locally, then try to push. Show the conflict, then resolve it. The #1 message: conflicts are NORMAL and FIXABLE. Beginners think they broke something — reassure them repeatedly. VSCode's merge editor makes this much easier than the raw conflict markers.">
+      <div class="slide-content">
+        <h2 class="reveal">Merge Conflicts</h2>
+        <ul class="term-list" style="flex:unset; font-size:var(--body-size);">
+          <li class="reveal">A conflict happens when <strong style="color:var(--accent-red)">two people edit the same line</strong> in the same file</li>
+          <li class="reveal">Git can merge most changes automatically &mdash; conflicts are the exception, not the rule</li>
+          <li class="reveal">When it happens, Git pauses and <strong>asks you to choose</strong> which version to keep</li>
+          <li class="reveal">You can keep one version, the other, or combine both</li>
+          <li class="reveal">VSCode makes this easy with <strong style="color:var(--accent-good)">click-to-resolve buttons</strong></li>
+        </ul>
+        <div class="callout reveal" style="margin-top:var(--content-gap);"><span class="comment"># Conflicts are normal and fixable. They mean Git is protecting your work.</span></div>
+      </div>
+      <span class="slide-number">16 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 19 — ORIENTATION TOOLS
+         ============================================================ -->
+    <section class="slide" data-notes="~3 min. These are your safety net. Emphasize `git status` — it's the single most useful Git command. It literally tells you what commands to run next. If someone is lost, the first thing to try is always `git status`.">
+      <div class="slide-content">
+        <h2 class="reveal">Your Orientation Tools</h2>
+        <div class="three-col">
+          <div class="card reveal">
+            <h3 style="font-size:var(--code-size);">git status</h3>
+            <p style="font-size:var(--small-size); color:var(--accent-blue); margin-bottom:0.3em;">Where am I? What's changed?</p>
+            <p style="font-size:var(--small-size); color:#6e7681;">Run this constantly. It's free.</p>
+          </div>
+          <div class="card reveal">
+            <h3 style="font-size:var(--code-size);">git log --oneline</h3>
+            <p style="font-size:var(--small-size); color:var(--accent-blue); margin-bottom:0.3em;">What happened before?</p>
+            <p style="font-size:var(--small-size); color:#6e7681;">Your commit history at a glance.</p>
+          </div>
+          <div class="card reveal">
+            <h3 style="font-size:var(--code-size);">git diff</h3>
+            <p style="font-size:var(--small-size); color:var(--accent-blue); margin-bottom:0.3em;">What exactly did I change?</p>
+            <div style="font-size:clamp(0.65rem, 1.1vw, 0.9rem); line-height:1.4; margin-top:0.3em;">
+              <span style="color:var(--accent-red);">- &lt;h1&gt;Hello&lt;/h1&gt;</span><br>
+              <span style="color:var(--accent-good);">+ &lt;h1&gt;Welcome&lt;/h1&gt;</span>
+            </div>
+          </div>
+        </div>
+        <div class="callout reveal" style="margin-top:var(--content-gap);"><span class="comment"># When in doubt, run git status first. It tells you what to do next.</span></div>
+      </div>
+      <span class="slide-number">17 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 22 — RECAP
+         ============================================================ -->
+    <section class="slide" data-notes="~2 min. Ask each question aloud and let the audience answer before revealing the next one. Pause after this to ask if there are remaining questions before the resources slide.">
+      <div class="slide-content">
+        <h2 class="reveal">Can You Answer These?</h2>
+        <div class="recap-grid">
+          <div class="recap-item reveal"><span class="recap-icon">?</span><span>What's the difference between Git and GitHub?</span></div>
+          <div class="recap-item reveal"><span class="recap-icon">?</span><span>What are the four steps in the core loop?</span></div>
+          <div class="recap-item reveal"><span class="recap-icon">?</span><span>What does <code style="color:var(--accent-green)">git add</code> actually do?</span></div>
+          <div class="recap-item reveal"><span class="recap-icon">?</span><span>Why would you create a branch?</span></div>
+          <div class="recap-item reveal"><span class="recap-icon">?</span><span>What is a Pull Request for?</span></div>
+          <div class="recap-item reveal"><span class="recap-icon">?</span><span>What happens when two people edit the same line?</span></div>
+          <div class="recap-item reveal"><span class="recap-icon">?</span><span>Which command should you run when you're lost?</span></div>
+          <div class="recap-item reveal"><span class="recap-icon">?</span><span>How did we deploy our site today?</span></div>
+        </div>
+      </div>
+      <span class="slide-number">19 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 23 — CHEAT SHEET + RESOURCES
+         ============================================================ -->
+    <section class="slide" data-notes="~3 min. Encourage them to screenshot this slide. The cheat sheet covers every command they used today. Suggest they start a real project this week — personal site, class notes, config backup — anything that makes Git feel useful beyond the workshop. GitHub Skills is especially good for self-paced learning.">
+      <div class="slide-content">
+        <h2 class="reveal">Cheat Sheet + Resources</h2>
+        <div class="two-col">
+          <div class="code-block reveal" style="line-height:1.7;">
+            <span class="prompt">$ </span>git clone <span class="string">&lt;url&gt;</span><br>
+            <span class="prompt">$ </span>git status<br>
+            <span class="prompt">$ </span>git add .<br>
+            <span class="prompt">$ </span>git commit -m <span class="string">"message"</span><br>
+            <span class="prompt">$ </span>git push<br>
+            <span class="prompt">$ </span>git push -u origin <span class="string">&lt;branch&gt;</span><br>
+            <span class="prompt">$ </span>git log --oneline<br>
+            <span class="prompt">$ </span>git diff
+          </div>
+          <div class="reveal">
+            <h3 style="color:var(--accent-blue); margin-bottom:var(--element-gap);">What's Next</h3>
+            <ul class="resource-list">
+              <li><strong>GitHub Skills</strong> &mdash; skills.github.com</li>
+              <li><strong>Oh My Git!</strong> &mdash; a game to learn Git</li>
+              <li><strong>Pro Git Book</strong> &mdash; git-scm.com/book</li>
+              <li><strong>Your GitHub Profile</strong> &mdash; start your portfolio now</li>
+            </ul>
+          </div>
+        </div>
+        <div class="bottom-comment reveal">// The best way to learn is to use it on a real project</div>
+      </div>
+      <span class="slide-number">20 / 21</span>
+    </section>
+
+    <!-- ============================================================
+         SLIDE 24 — Q&A / THANK YOU
+         ============================================================ -->
+    <section class="slide end-slide" data-notes="Open the floor. Common questions: 'How do I use Git with an existing project?' (`git init`), 'What about private repos?' (free on GitHub), 'Can teams use this?' (yes — branches + PRs + code review), 'Does this work on Mac/Linux?' (yes, identical commands — only the install step differs). Thank everyone for attending and encourage them to keep practicing.">
+      <div class="slide-content">
+        <h1 class="reveal">> questions?<span class="cursor">&#9612;</span></h1>
+        <p class="end-contact reveal">Abdallah Dahouk &middot; @ad-pen &middot; ad396.pen@gmail.com</p>
+        <p class="end-echo reveal"><span class="prompt">$ </span>echo <span class="string">"Now go push something."</span></p>
+      </div>
+    </section>
+
+    <script>
+      class SlidePresentation {
+        constructor() {
+          this.slides = document.querySelectorAll('.slide');
+          this.currentSlide = 0;
+          this.isScrolling = false;
+          this.notesVisible = false;
+          this.speakerNotesEl = document.getElementById('speakerNotes');
+
+          this.setupIntersectionObserver();
+          this.setupKeyboardNav();
+          this.setupTouchNav();
+          this.setupWheelNav();
+          this.setupProgressBar();
+          this.setupNavDots();
+          this.updateSpeakerNotes();
+        }
+
+        setupIntersectionObserver() {
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                const idx = Array.from(this.slides).indexOf(entry.target);
+                if (idx !== -1) {
+                  this.currentSlide = idx;
+                  this.updateProgressBar();
+                  this.updateNavDots();
+                  this.updateSpeakerNotes();
+                }
+              }
+            });
+          }, { threshold: 0.5 });
+
+          this.slides.forEach(slide => observer.observe(slide));
+        }
+
+        setupKeyboardNav() {
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 's' || e.key === 'S') {
+              if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+              this.toggleSpeakerNotes();
+              return;
+            }
+            switch (e.key) {
+              case 'ArrowDown':
+              case 'ArrowRight':
+              case ' ':
+              case 'PageDown':
+                e.preventDefault();
+                this.nextSlide();
+                break;
+              case 'ArrowUp':
+              case 'ArrowLeft':
+              case 'PageUp':
+                e.preventDefault();
+                this.prevSlide();
+                break;
+              case 'Home':
+                e.preventDefault();
+                this.goToSlide(0);
+                break;
+              case 'End':
+                e.preventDefault();
+                this.goToSlide(this.slides.length - 1);
+                break;
+            }
+          });
+        }
+
+        setupTouchNav() {
+          let startY = 0;
+          let startX = 0;
+          document.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+            startX = e.touches[0].clientX;
+          }, { passive: true });
+
+          document.addEventListener('touchend', (e) => {
+            const diffY = startY - e.changedTouches[0].clientY;
+            const diffX = startX - e.changedTouches[0].clientX;
+            if (Math.abs(diffY) > Math.abs(diffX) && Math.abs(diffY) > 50) {
+              if (diffY > 0) this.nextSlide();
+              else this.prevSlide();
+            } else if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+              if (diffX > 0) this.nextSlide();
+              else this.prevSlide();
+            }
+          }, { passive: true });
+        }
+
+        setupWheelNav() {
+          let wheelTimeout;
+          document.addEventListener('wheel', (e) => {
+            if (this.isScrolling) return;
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(() => {
+              if (Math.abs(e.deltaY) > 30) {
+                this.isScrolling = true;
+                if (e.deltaY > 0) this.nextSlide();
+                else this.prevSlide();
+                setTimeout(() => { this.isScrolling = false; }, 800);
+              }
+            }, 50);
+          }, { passive: true });
+        }
+
+        setupProgressBar() {
+          this.progressBar = document.getElementById('progressBar');
+          this.updateProgressBar();
+        }
+
+        updateProgressBar() {
+          const progress = ((this.currentSlide + 1) / this.slides.length) * 100;
+          this.progressBar.style.width = progress + '%';
+        }
+
+        setupNavDots() {
+          this.navDotsContainer = document.getElementById('navDots');
+          this.navDotsContainer.innerHTML = '';
+          this.slides.forEach((_, i) => {
+            const dot = document.createElement('div');
+            dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('role', 'button');
+            dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+            dot.addEventListener('click', () => this.goToSlide(i));
+            this.navDotsContainer.appendChild(dot);
+          });
+        }
+
+        updateNavDots() {
+          const dots = this.navDotsContainer.querySelectorAll('.nav-dot');
+          dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === this.currentSlide);
+          });
+        }
+
+        updateSpeakerNotes() {
+          const notes = this.slides[this.currentSlide]?.getAttribute('data-notes');
+          if (notes && this.notesVisible) {
+            this.speakerNotesEl.innerHTML = '<strong>Speaker Notes (Slide ' + (this.currentSlide + 1) + '):</strong> ' + notes;
+          }
+        }
+
+        toggleSpeakerNotes() {
+          this.notesVisible = !this.notesVisible;
+          this.speakerNotesEl.classList.toggle('show', this.notesVisible);
+          if (this.notesVisible) {
+            this.updateSpeakerNotes();
+          }
+        }
+
+        nextSlide() {
+          if (this.currentSlide < this.slides.length - 1) {
+            this.goToSlide(this.currentSlide + 1);
+          }
+        }
+
+        prevSlide() {
+          if (this.currentSlide > 0) {
+            this.goToSlide(this.currentSlide - 1);
+          }
+        }
+
+        goToSlide(index) {
+          this.currentSlide = index;
+          this.slides[index].scrollIntoView({ behavior: 'smooth' });
+          this.updateProgressBar();
+          this.updateNavDots();
+          this.updateSpeakerNotes();
+        }
+      }
+
+      new SlidePresentation();
+    </script>
+  </body>
+</html>
